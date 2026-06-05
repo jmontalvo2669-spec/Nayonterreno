@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nayón – Tierra de Oportunidad Única</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8D190;
+    --cream: #F5F0E8;
+    --dark: #0A0A0A;
+    --brown: #2C1810;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #000;
+    font-family: 'Montserrat', sans-serif;
+    overflow: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(201,168,76,0.6);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+  }
+
+  /* MAIN SCENE */
+  .scene {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* VIDEO BACKGROUND */
+  .video-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+  .video-bg video {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: brightness(0.45) saturate(0.8);
+  }
+  .video-bg iframe {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 177.78vh;
+    height: 100vh;
+    min-width: 100%;
+    min-height: 56.25vw;
+    pointer-events: none;
+    filter: brightness(0.45) saturate(0.8);
+  }
+  .video-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.8) 100%),
+      radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,0.4) 100%);
+  }
+
+  /* GRAIN TEXTURE */
+  .grain {
+    position: fixed;
+    inset: -50%;
+    width: 200%; height: 200%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    animation: grain 0.5s steps(2) infinite;
+  }
+  @keyframes grain {
+    0%,100% { transform: translate(0,0); }
+    25% { transform: translate(-2%, -1%); }
+    50% { transform: translate(1%, 2%); }
+    75% { transform: translate(-1%, 1%); }
+  }
+
+  /* LETTERBOX BARS */
+  .bar-top, .bar-bottom {
+    position: fixed;
+    left: 0; right: 0;
+    height: 70px;
+    background: #000;
+    z-index: 10;
+    transition: height 1.2s cubic-bezier(0.76,0,0.24,1);
+  }
+  .bar-top { top: 0; }
+  .bar-bottom { bottom: 0; }
+  .bars-open .bar-top,
+  .bars-open .bar-bottom { height: 0; }
+
+  /* INTRO SLATE */
+  .intro-slate {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 1.5s ease;
+  }
+  .intro-slate.fade-out { opacity: 0; pointer-events: none; }
+
+  .slate-line {
+    width: 60px; height: 1px;
+    background: var(--gold);
+    animation: expandLine 1s ease forwards 0.5s;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  @keyframes expandLine {
+    to { transform: scaleX(1); }
+  }
+
+  /* CONTENT LAYERS */
+  .content {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 80px 80px 90px;
+  }
+
+  /* TOP BAR */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .top-bar.visible { opacity: 1; transform: translateY(0); }
+
+  .logo-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .logo-mark span {
+    display: block;
+    font-size: 18px;
+    letter-spacing: 0.15em;
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  .price-badge {
+    text-align: right;
+  }
+  .price-label {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .price-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1;
+    margin-top: 4px;
+  }
+  .price-sub {
+    font-size: 9px;
+    color: rgba(245,240,232,0.5);
+    letter-spacing: 0.2em;
+  }
+
+  /* CENTER HERO */
+  .hero-center {
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+    margin-bottom: 20px;
+  }
+  .eyebrow.visible { opacity: 1; transform: translateY(0); }
+
+  .main-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 8vw, 110px);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s ease 0.5s, transform 1s ease 0.5s;
+  }
+  .main-title.visible { opacity: 1; transform: translateY(0); }
+  .main-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .title-divider {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 28px auto;
+    transition: width 1s ease 1s;
+  }
+  .title-divider.visible { width: 200px; }
+
+  .subtitle {
+    font-size: clamp(11px, 1.5vw, 14px);
+    letter-spacing: 0.3em;
+    color: rgba(245,240,232,0.7);
+    text-transform: uppercase;
+    font-weight: 300;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.8s ease 1.2s, transform 0.8s ease 1.2s;
+  }
+  .subtitle.visible { opacity: 1; transform: translateY(0); }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    margin-top: 50px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease 1.5s, transform 0.8s ease 1.5s;
+  }
+  .stats-row.visible { opacity: 1; transform: translateY(0); }
+
+  .stat {
+    text-align: center;
+    position: relative;
+  }
+  .stat::after {
+    content: '';
+    position: absolute;
+    right: -30px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 30px;
+    background: rgba(201,168,76,0.3);
+  }
+  .stat:last-child::after { display: none; }
+
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--cream);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* BOTTOM STRIP */
+  .bottom-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease 2s, transform 0.8s ease 2s;
+  }
+  .bottom-strip.visible { opacity: 1; transform: translateY(0); }
+
+  .features-list {
+    display: flex;
+    gap: 32px;
+  }
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .feature-dot {
+    width: 4px; height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .feature-text {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: rgba(245,240,232,0.65);
+    text-transform: uppercase;
+  }
+
+  .location-tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .location-icon {
+    width: 14px; height: 14px;
+    fill: var(--gold);
+    opacity: 0.8;
+  }
+  .location-text {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: rgba(245,240,232,0.6);
+    text-transform: uppercase;
+  }
+
+  /* SLIDE PANELS */
+  .slide-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .slide-panel.active { opacity: 1; pointer-events: all; }
+
+  /* SPECS PANEL */
+  .specs-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(20px);
+  }
+  .specs-content {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    width: 90%;
+    padding: 70px 80px;
+    border: 1px solid rgba(201,168,76,0.2);
+    background: rgba(10,10,10,0.5);
+  }
+  .specs-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+  .specs-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 50px;
+    line-height: 1.1;
+  }
+  .specs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px 60px;
+    margin-bottom: 50px;
+  }
+  .spec-item {}
+  .spec-key {
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .spec-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--cream);
+    line-height: 1.2;
+  }
+  .specs-divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    margin-bottom: 40px;
+    opacity: 0.3;
+  }
+  .usos-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .uso-tag {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: rgba(245,240,232,0.8);
+    border: 1px solid rgba(201,168,76,0.35);
+    padding: 8px 18px;
+    text-transform: uppercase;
+  }
+
+  /* CTA PANEL */
+  .cta-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    backdrop-filter: blur(30px);
+  }
+  .cta-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 700px;
+  }
+  .cta-eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 30px;
+    display: block;
+  }
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 68px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 0.95;
+    margin-bottom: 30px;
+  }
+  .cta-title em { font-style: italic; color: var(--gold-light); }
+  .cta-sub {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: rgba(245,240,232,0.5);
+    text-transform: uppercase;
+    margin-bottom: 60px;
+    display: block;
+  }
+  .cta-price-big {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 90px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .cta-price-unit {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: rgba(245,240,232,0.6);
+    text-transform: uppercase;
+    margin-top: 8px;
+    display: block;
+  }
+  .cta-total {
+    font-size: 13px;
+    color: rgba(245,240,232,0.4);
+    letter-spacing: 0.15em;
+    margin-top: 16px;
+    display: block;
+  }
+
+  /* NAV DOTS */
+  .nav-dots {
+    position: fixed;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(201,168,76,0.4);
+  }
+  .nav-dot.active {
+    background: var(--gold);
+    transform: scale(1.4);
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position: fixed;
+    bottom: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), var(--gold-light));
+    z-index: 30;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* MUTE BUTTON */
+  .mute-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 70px;
+    z-index: 30;
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.4);
+    color: var(--gold);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0;
+  }
+  .mute-btn.visible { opacity: 1; }
+  .mute-btn:hover { background: rgba(201,168,76,0.1); }
+
+  /* PLAY BUTTON */
+  .play-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    cursor: pointer;
+    transition: opacity 0.8s ease;
+  }
+  .play-overlay.hidden { opacity: 0; pointer-events: none; }
+  .play-circle {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .play-circle::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.2);
+    animation: pulseRing 2s ease infinite;
+  }
+  @keyframes pulseRing {
+    0%,100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.1); opacity: 0.2; }
+  }
+  .play-circle:hover { transform: scale(1.08); border-color: var(--gold); }
+  .play-icon {
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 14px 0 14px 24px;
+    border-color: transparent transparent transparent var(--gold);
+    margin-left: 6px;
+  }
+  .play-text {
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    color: rgba(245,240,232,0.7);
+    text-transform: uppercase;
+  }
+
+  /* AMBIENT AUDIO NOTE */
+  .audio-note {
+    position: fixed;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    color: rgba(245,240,232,0.4);
+    text-transform: uppercase;
+    z-index: 30;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .audio-note.visible { opacity: 1; }
+
+  /* SCROLL HINT */
+  .scroll-hint {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 30;
+    opacity: 0;
+    transition: opacity 0.5s ease 3s;
+  }
+  .scroll-hint.visible { opacity: 1; }
+  .scroll-hint-text {
+    font-size: 7px;
+    letter-spacing: 0.4em;
+    color: rgba(245,240,232,0.4);
+    text-transform: uppercase;
+  }
+  .scroll-hint-line {
+    width: 1px;
+    height: 30px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollDrop 1.5s ease infinite;
+  }
+  @keyframes scrollDrop {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+    100% { transform: scaleY(1); transform-origin: top; opacity: 0; }
+  }
+
+  /* SECTION TRANSITIONS */
+  .section-fade-in {
+    animation: sectionIn 0.8s ease forwards;
+  }
+  @keyframes sectionIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .content { padding: 60px 30px 70px; }
+    .stats-row { gap: 25px; }
+    .features-list { gap: 16px; }
+    .specs-content { padding: 40px 30px; }
+    .specs-grid { grid-template-columns: 1fr 1fr; gap: 30px 30px; }
+    .cta-title { font-size: 44px; }
+    .cta-price-big { font-size: 60px; }
+    .nav-dots { right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- INTRO SLATE -->
+<div class="intro-slate" id="introSlate">
+  <div class="slate-line"></div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- LETTERBOX -->
+<div class="bar-top" id="barTop"></div>
+<div class="bar-bottom" id="barBottom"></div>
+
+<!-- GRAIN -->
+<div class="grain"></div>
+
+<!-- VIDEO BACKGROUND -->
+<div class="video-bg">
+  <iframe id="mainVideo"
+    src="https://www.youtube.com/embed/j_62jJnl8lE?autoplay=1&mute=1&loop=1&playlist=j_62jJnl8lE&controls=0&showinfo=0&rel=0&iv_load_policy=3&modestbranding=1&playsinline=1&enablejsapi=1"
+    frameborder="0"
+    allow="autoplay; fullscreen"
+    allowfullscreen>
+  </iframe>
+  <div class="video-overlay"></div>
+</div>
+
+<!-- PLAY OVERLAY -->
+<div class="play-overlay" id="playOverlay">
+  <div class="play-circle">
+    <div class="play-icon"></div>
+  </div>
+  <span class="play-text">Reproducir experiencia</span>
+</div>
+
+<!-- MUTE BUTTON -->
+<button class="mute-btn" id="muteBtn">Silencio</button>
+
+<!-- NAV DOTS -->
+<div class="nav-dots" id="navDots">
+  <div class="nav-dot active" data-section="0"></div>
+  <div class="nav-dot" data-section="1"></div>
+  <div class="nav-dot" data-section="2"></div>
+</div>
+
+<!-- SECTION 0: HERO -->
+<div class="content" id="section0">
+  <div class="top-bar" id="topBar">
+    <div class="logo-mark">
+      Oportunidad Única
+      <span>Nayón</span>
+    </div>
+    <div class="price-badge">
+      <div class="price-label">Precio</div>
+      <div class="price-value">$220</div>
+      <div class="price-sub">por metro cuadrado</div>
+    </div>
+  </div>
+
+  <div class="hero-center">
+    <div class="eyebrow" id="eyebrow">Nayón · Quito · Ecuador</div>
+    <div class="main-title" id="mainTitle">
+      Tierra de<br><em>Visión</em>
+    </div>
+    <div class="title-divider" id="titleDivider"></div>
+    <div class="subtitle" id="subtitle">8.716 m² · Residencial Urbano · Uso Premium</div>
+
+    <div class="stats-row" id="statsRow">
+      <div class="stat">
+        <div class="stat-value">8.716</div>
+        <div class="stat-label">Metros Cuadrados</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">49,82 m</div>
+        <div class="stat-label">Frente Lineal</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">RUB-2</div>
+        <div class="stat-label">Clasificación</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">35% / 70%</div>
+        <div class="stat-label">COS PB / Total</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-strip" id="bottomStrip">
+    <div class="features-list">
+      <div class="feature-item">
+        <div class="feature-dot"></div>
+        <div class="feature-text">Servicios disponibles</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot"></div>
+        <div class="feature-text">2 pisos · 8 metros</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot"></div>
+        <div class="feature-text">Conexión Quito Norte</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot"></div>
+        <div class="feature-text">Acceso a Cumbayá</div>
+      </div>
+    </div>
+    <div class="location-tag">
+      <svg class="location-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+      </svg>
+      <span class="location-text">Nayón, Quito</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1: SPECS -->
+<div class="slide-panel" id="section1">
+  <div class="specs-bg"></div>
+  <div class="specs-content">
+    <div class="specs-eyebrow">Características Técnicas</div>
+    <div class="specs-title">El Predio<br>en Detalle</div>
+    <div class="specs-grid">
+      <div class="spec-item">
+        <div class="spec-key">Área Total</div>
+        <div class="spec-val">8.716,68 m²</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-key">Frente</div>
+        <div class="spec-val">49,82 metros</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-key">Clasificación</div>
+        <div class="spec-val">Residencial Urbano Baja Densidad</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-key">COS Planta Baja</div>
+        <div class="spec-val">35%</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-key">COS Total</div>
+        <div class="spec-val">70%</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-key">Altura Máxima</div>
+        <div class="spec-val">2 pisos · 8 metros</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-key">Servicios</div>
+        <div class="spec-val">Factibilidad confirmada</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-key">Topografía</div>
+        <div class="spec-val">Ideal para desarrollo</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-key">Precio</div>
+        <div class="spec-val">$220 / m²</div>
+      </div>
+    </div>
+    <div class="specs-divider"></div>
+    <div class="specs-eyebrow" style="margin-bottom: 16px;">Usos Permitidos y Potencial</div>
+    <div class="usos-row">
+      <div class="uso-tag">Urbanización Privada</div>
+      <div class="uso-tag">Conjunto Residencial</div>
+      <div class="uso-tag">Townhouses</div>
+      <div class="uso-tag">Vivienda Premium</div>
+      <div class="uso-tag">Proyecto Boutique</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: CTA -->
+<div class="slide-panel" id="section2">
+  <div class="cta-bg"></div>
+  <div class="cta-content">
+    <span class="cta-eyebrow">Inversión de alto retorno · Nayón · Quito</span>
+    <div class="cta-title">Una <em>Sola</em><br>Oportunidad</div>
+    <span class="cta-sub">Actúe hoy · Terrenos como este no esperan</span>
+    <div class="cta-price-big">$220</div>
+    <span class="cta-price-unit">por metro cuadrado</span>
+    <span class="cta-total">Área total 8.716,68 m² · Valor referencial: $1.917.669</span>
+  </div>
+</div>
+
+<!-- SCROLL HINT -->
+<div class="scroll-hint" id="scrollHint">
+  <span class="scroll-hint-text">Explorar</span>
+  <div class="scroll-hint-line"></div>
+</div>
+
+<!-- AUDIO NOTE -->
+<div class="audio-note" id="audioNote">Active el audio para experiencia completa</div>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX - 4 + 'px';
+    cursor.style.top = e.clientY - 4 + 'px';
+    ring.style.left = e.clientX - 18 + 'px';
+    ring.style.top = e.clientY - 18 + 'px';
+  });
+
+  // STATE
+  let currentSection = 0;
+  let isAnimating = false;
+  const playOverlay = document.getElementById('playOverlay');
+  const muteBtn = document.getElementById('muteBtn');
+  const progressBar = document.getElementById('progressBar');
+  let autoplayTimer = null;
+
+  // SECTIONS
+  const sections = [
+    document.getElementById('section0'),
+    document.getElementById('section1'),
+    document.getElementById('section2')
+  ];
+  const dots = document.querySelectorAll('.nav-dot');
+
+  // INTRO SEQUENCE
+  setTimeout(() => {
+    document.getElementById('introSlate').classList.add('fade-out');
+    setTimeout(() => {
+      document.getElementById('introSlate').style.display = 'none';
+      document.getElementById('barTop').classList.add('bars-open');
+      document.getElementById('barBottom').classList.add('bars-open');
+      showHeroAnimations();
+    }, 1500);
+  }, 800);
+
+  function showHeroAnimations() {
+    setTimeout(() => document.getElementById('topBar').classList.add('visible'), 200);
+    setTimeout(() => document.getElementById('eyebrow').classList.add('visible'), 400);
+    setTimeout(() => document.getElementById('mainTitle').classList.add('visible'), 600);
+    setTimeout(() => document.getElementById('titleDivider').classList.add('visible'), 1000);
+    setTimeout(() => document.getElementById('subtitle').classList.add('visible'), 1200);
+    setTimeout(() => document.getElementById('statsRow').classList.add('visible'), 1500);
+    setTimeout(() => document.getElementById('bottomStrip').classList.add('visible'), 2000);
+    setTimeout(() => document.getElementById('scrollHint').classList.add('visible'), 2800);
+    setTimeout(() => document.getElementById('muteBtn').classList.add('visible'), 2000);
+  }
+
+  // VIDEO - YouTube iframe (no JS control needed)
+  playOverlay.addEventListener('click', () => {
+    playOverlay.classList.add('hidden');
+    startAutoPlay();
+  });
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      playOverlay.classList.add('hidden');
+      startAutoPlay();
+    }, 2000);
+  });
+
+  muteBtn.addEventListener('click', () => {
+    muteBtn.textContent = 'Audio en YouTube';
+  });
+
+  // Progress bar animation
+  let progress = 0;
+  setInterval(() => {
+    progress = (progress + 0.05) % 100;
+    progressBar.style.width = progress + '%';
+  }, 100);
+
+  // SECTION NAVIGATION
+  function goToSection(idx) {
+    if (isAnimating || idx === currentSection) return;
+    if (idx < 0 || idx >= sections.length) return;
+    isAnimating = true;
+
+    // Hide current
+    if (currentSection === 0) {
+      sections[0].style.opacity = '0';
+      sections[0].style.transition = 'opacity 0.6s ease';
+    } else {
+      sections[currentSection].classList.remove('active');
+    }
+
+    currentSection = idx;
+
+    // Show new
+    setTimeout(() => {
+      if (idx === 0) {
+        sections[0].style.opacity = '1';
+        sections[0].style.transition = 'opacity 0.6s ease';
+      } else {
+        sections[idx].classList.add('active');
+      }
+      updateDots();
+      isAnimating = false;
+    }, idx === 0 ? 0 : 200);
+  }
+
+  function updateDots() {
+    dots.forEach((d, i) => {
+      d.classList.toggle('active', i === currentSection);
+    });
+  }
+
+  dots.forEach(d => {
+    d.addEventListener('click', () => {
+      goToSection(parseInt(d.dataset.section));
+    });
+  });
+
+  // WHEEL / SCROLL
+  let lastWheel = 0;
+  window.addEventListener('wheel', e => {
+    const now = Date.now();
+    if (now - lastWheel < 800) return;
+    lastWheel = now;
+    if (e.deltaY > 0) goToSection(currentSection + 1);
+    else goToSection(currentSection - 1);
+  }, { passive: true });
+
+  // TOUCH
+  let touchStartY = 0;
+  window.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; });
+  window.addEventListener('touchend', e => {
+    const dy = touchStartY - e.changedTouches[0].clientY;
+    if (Math.abs(dy) > 50) {
+      if (dy > 0) goToSection(currentSection + 1);
+      else goToSection(currentSection - 1);
+    }
+  });
+
+  // KEYBOARD
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') goToSection(currentSection + 1);
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') goToSection(currentSection - 1);
+  });
+
+  // AUTO-CYCLE (optional, after play)
+  function startAutoPlay() {
+    clearInterval(autoplayTimer);
+    autoplayTimer = setInterval(() => {
+      let next = currentSection + 1;
+      if (next >= sections.length) next = 0;
+      goToSection(next);
+    }, 8000);
+  }
+</script>
+</body>
+</html>
